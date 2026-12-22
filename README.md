@@ -61,9 +61,11 @@ To comply with the William and Flora Hewlett Foundation Terms of Use, `data/asap
   This filters `essay_set == 1` ($N = 1,783$ essays, score range `2–12`) into `data/asap_dataset_prompt_1.csv`.
 
 ## Key Empirical Findings
-1. **The Domain Penalty:** Standard Western models (ASAP-trained) fail when deployed zero-shot on the BSSD, collapsing to a Quadratic Weighted Kappa (QWK) of 0.6189.
-2. **The Machine-Learned Halo Effect:** Traditional ML baselines (QWK 0.6987) deceptively perform well by explicitly mimicking human grader fatigue, assigning maximal predictive weight to raw word count rather than linguistic quality.
-3. **The Champion Architecture:** The Warm-Start Hybrid BERT architecture achieves a superior QWK of **0.7274**, effectively decoupling structural English proficiency from the localized length bias.
+1. **The Domain Penalty:** Standard Western models (ASAP-trained) fail when deployed zero-shot on the BSSD, collapsing to a Quadratic Weighted Kappa (QWK) of **0.6189**.
+2. **The Machine-Learned Halo Effect:** Traditional ML baselines (Random Forest Global OOF QWK: **0.6972**\*) deceptively perform well by mimicking human grader fatigue, assigning substantial predictive weight to raw word count rather than linguistic quality.
+3. **The Champion Architecture:** The Warm-Start Hybrid BERT architecture achieves a QWK of **0.7274** (statistically comparable to Random Forest via paired bootstrap, $p = 0.0895$, 95% CI $[-0.0146, +0.0753]$), while substantially reducing residual correlation with essay length ($r = -0.0657$ vs. $r = -0.1778$).
+
+*\*Note on Random Forest metrics: In `02_Traditional_ML_Baselines.ipynb`, the untuned 5-fold baseline achieves `0.6850` and `GridSearchCV` logs a fold-averaged tuning score of `0.6987`. All final reported benchmarks reflect the Global Out-Of-Fold (OOF) QWK across all $N=308$ pooled essays computed in `05_Statistical_Significance.ipynb` (`0.6972`).*
 
 ## Reproduction Instructions
 The codebase uses dynamic relative pathing (e.g., `../data/`) to ensure out-of-the-box execution across any local or cloud environment. The notebooks are designed for sequential execution.
