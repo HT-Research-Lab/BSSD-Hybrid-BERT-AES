@@ -31,18 +31,18 @@ The repository is strictly organized to separate raw data, extraction pipelines,
   - `03_Experiment_B_Hybrid_Local.ipynb`: The champion **Warm-Start Hybrid BERT** fusing deep semantic token representations with handcrafted linguistic traits.
   - `03_Experiment_C_Recent_Architecture.ipynb`: Evaluation of recent tree-based architectures (XGBoost, PCA) against the BSSD corpus.
   - `04_XAI_Interpretability_and_Feedback.ipynb`: Kernel-SHAP feature ablation and LLM-distilled pedagogical diagnostic feedback generation.
-  - `05_Statistical_Significance.ipynb`: ANOVA and fold-wise paired hypothesis testing.
+  - `05_Statistical_Significance.ipynb`: Pooled out-of-fold benchmark evaluation, 10,000-iteration paired bootstrap significance testing, and counterfactual length-bias audits.
 - **`requirements.txt`**: Core environment dependencies.
 - **`LICENSE`**: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) governing the BSSD dataset and serialized model artifacts.
 - **`LICENSE-CODE`**: MIT License governing all source code, helper scripts, and Jupyter notebooks.
 - **`DATASHEET.md`**: Standardized dataset documentation detailing corpus composition, data dictionary, school permissions, full-text anonymization verification, and OCR/IAA reliability metrics.
 
 ## Dataset Characteristics & Ethical Statement
-The BSSD comprises handwritten English essays collected from secondary institutions in Bangladesh. Prior to digitization via Human-in-the-Loop OCR, all personally identifiable information (PII) and specific institutional markers were permanently redacted to protect minor populations. 
+The BSSD comprises handwritten English essays collected from secondary institutions in Bangladesh. Student and school identifiers on examination cover sheets were excluded prior to digitization via Human-in-the-Loop OCR, and a manual word-by-word read-through of all 308 essay body texts confirmed zero embedded PII. 
 The provided `bssd_anonymized_corpus.csv` contains the following foundational columns:
 - `essay_id`: Unique anonymized identifier.
 - `prompt_name`: The curriculum-aligned essay topic.
-- `essay_text`: The raw transcribed text retaining structural and syntactical noise.
+- `essay_text`: The HITL-verified transcribed text retaining authentic student spelling, structural, and syntactical noise.
 - `raw_score`: The unedited human teacher evaluation.
 - `scale_max`: The maximum possible score boundary.
 - `school_id`: Anonymized regional identifier used strictly for Intra-School Z-Score Standardization to mitigate strict/lenient rater bias.
@@ -100,14 +100,14 @@ This repository uses a split licensing model to protect student-authored writing
 If you utilize the BSSD dataset or this Hybrid BERT methodology in your research, please cite our repository via Zenodo:
 
 ```bibtex
-@dataset{rahaman_uddin_bssd_2026,
+@dataset{rahaman_uddin_iqbal_bssd_2026,
   author       = {Rahaman, Tareq and Uddin, Helal and Iqbal, {MD. Ishtiaq}},
   title        = {{BSSD: Bangladeshi Secondary Student Essay Dataset and Warm-Start Hybrid BERT for Automated Essay Scoring}},
-  month        = oct,
+  month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {1.0.0},
-  doi          = {10.5281/zenodo.23924760},
-  url          = {[https://doi.org/10.5281/zenodo.23924760](https://doi.org/10.5281/zenodo.23924760)}
+  version      = {1.2.0},
+  doi          = {10.5281/zenodo.25588179},
+  url          = {https://doi.org/10.5281/zenodo.25588179}
 }
 ```

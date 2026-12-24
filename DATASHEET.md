@@ -13,7 +13,7 @@
   3. Support Explainable AI (XAI) audits of human and machine grading biases—specifically the length-dependent "Halo Effect," where graders disproportionately reward essay length over linguistic quality.
 
 - **Who created and funded the dataset?**  
-  Created by **Tareq Rahaman**, **Helal Uddin**, and **MD. Ishtiaq Iqbal** (Department of Computer Science & Engineering, Cox's Bazar International University, Bangladesh) as an independent, non-commercially funded academic open-science initiative.
+  Collected, curated, and digitized by **Tareq Rahaman** and **Helal Uddin**, under the academic supervision of **MD. Ishtiaq Iqbal** (Department of Computer Science & Engineering, Cox's Bazar International University, Bangladesh), as an independent, non-commercially funded academic open-science initiative.
 
 ---
 
@@ -23,7 +23,7 @@
   Each instance represents a single handwritten English examination essay written by a Bangladeshi secondary school student (Classes 8–10), digitized into UTF-8 plain text, paired with the original teacher-assigned grade and school-calibrated target score.
 
 - **How many instances are there in total?**  
-  The released corpus contains **$N = 308$ essays** across **5 curriculum-aligned topics** (average length: **402.1 tokens** per essay; total corpus size: **~123,847 tokens**). *(Note: 312 scripts were initially collected and digitized; 4 scripts belonging to a topic with insufficient sample representation were excluded prior to dataset finalization.)*
+  The released corpus contains **$N = 308$ essays** across **5 curriculum-aligned topics** (weighted global mean length: **416.0 tokens** per essay; total corpus size: **128,126 tokens**). *(Note: 312 scripts were initially collected and digitized; 4 scripts belonging to a topic with insufficient sample representation were excluded prior to dataset finalization.)*
 
 ### Curriculum Topic Distribution
 
@@ -34,7 +34,7 @@
 | Your Favourite Game | 62 | 20.13% | 504.5 |
 | Your Favourite Poet | 32 | 10.39% | 288.3 |
 | Students and Social Service | 28 | 9.09% | 641.1 |
-| **Total / Global Average** | **308** | **100.00%** | **402.1** |
+| **Total / Weighted Global Mean** | **308** | **100.00%** | **416.0** |
 
 ### Repository Data Files & Column Definitions
 
@@ -48,12 +48,12 @@
 
 2. **`data/final_preprocessed_data.csv` ($N = 308$ rows)** — Modeling-ready dataset containing all columns from `bssd_anonymized_corpus.csv` plus:
    - `final_target_score` / `normalized_score`: Continuous target score standardized within each `school_id` cohort via Z-score normalization and globally Min-Max scaled to $[0, 1]$ to align heterogeneous grading scales across institutions.
-   - **5-Dimensional Handcrafted Pseudo-Trait Features:**
-     - `trait_1_mechanical_density`: Token-normalized count of grammatical and spelling violations detected via `language_tool_python`.
-     - `trait_2_casing_density`: Token-normalized count of capitalization and punctuation casing errors.
-     - `trait_3_lexical_richness`: Type-Token Ratio ($|V|/N$) measuring vocabulary breadth independently of essay length.
-     - `trait_4_prompt_relevance`: Cosine similarity between the TF-IDF vector of the student's essay and the official curriculum prompt instructions.
-     - `trait_5_word_count`: Total lexical token volume ($N$) serving as an explicit proxy for length bias.
+   - **5-Dimensional Handcrafted Pseudo-Trait Features** *(extracted after ASCII sanitization and whitespace collapsing)*:
+     - `trait_1_mechanical_density`: Token-normalized count of all non-casing rule matches (e.g., grammar, spelling, and punctuation errors) detected via `language_tool_python` (`en-US`, LanguageTool backend `6.4`).
+     - `trait_2_casing_density`: Token-normalized count of capitalization/casing errors detected via `language_tool_python` (matches with `CASING` in `ruleId` or `category`, or `UPPERCASE` in `ruleId`, case-insensitive).
+     - `trait_3_lexical_richness`: Type-Token Ratio ($|V|/N$) computed over lowercase regex word tokens (`\b\w+\b`), measuring vocabulary breadth independently of essay length.
+     - `trait_4_prompt_relevance`: Cosine similarity (`util.cos_sim`) between Sentence-BERT (`all-MiniLM-L6-v2`) embeddings of the cleaned essay text and the essay topic title (`prompt_name`).
+     - `trait_5_word_count`: Total regex word token volume (`\b\w+\b`) serving as an explicit proxy for length bias.
 
 3. **`data/ocr_audit_logs.csv` ($N = 301$ rows)** — Retrospective HITL transcription audit log:
    - `essay_id`: Anonymized script identifier matching `bssd_anonymized_corpus.csv`.
@@ -64,7 +64,7 @@
    - `essay_id`: Anonymized script identifier for the length-stratified random sample.
    - `length_tertile`: Essay length stratum (`Short`, `Medium`, `Long`) used for stratified random sampling.
    - `essay_text`: The primary dataset text from `bssd_anonymized_corpus.csv`.
-   - `typed_essay_text`: Independent manual transcription typed directly from the original handwritten script by a second researcher who did not perform the initial transcription.
+   - `typed_essay_text`: Independent manual transcription of the 30 sampled scripts typed directly from the original script images by co-author **Helal Uddin**.
 
 - **Are there any missing values or recommended splits?**  
   There are no missing values in `bssd_anonymized_corpus.csv` or `final_preprocessed_data.csv`. Because $N = 308$, we recommend **5-fold cross-validation** rather than a single static train/test split.
@@ -73,8 +73,8 @@
 
 ## 3. Collection & Digitization Process
 
-- **How were the essays collected?**  
-  Handwritten examination scripts were collected directly from **four secondary schools in southeastern Bangladesh** (Cox's Bazar / Chattogram region) during routine academic assessments for Classes 8–10. All essay prompts follow the official English curriculum guidelines of the **National Curriculum and Textbook Board (NCTB)** of Bangladesh.
+- **How and when were the essays collected?**  
+  Handwritten examination scripts were collected over a two-month period in **March–April 2026** directly from **four secondary schools in southeastern Bangladesh** (Cox's Bazar / Chattogram region) during routine academic assessments for Classes 8–10. All essay prompts follow the official English curriculum guidelines of the **National Curriculum and Textbook Board (NCTB)** of Bangladesh.
 
 - **How was handwritten text digitized and verified?**  
   A three-stage **Human-in-the-Loop (HITL)** digitization pipeline was executed to prevent OCR hallucinations while preserving genuine L2 learner errors:
@@ -87,12 +87,12 @@
 ## 4. Ethics, Consent & Anonymization Statement
 
 - **Institutional Permissions & Scope of Consent:**  
-  Data collection was conducted under formal institutional authorization granted by the administrative leadership (Headmasters/Principals) of all **four participating secondary schools** following submission of official, university-authenticated data acquisition request letters from the Department of Computer Science & Engineering, Cox's Bazar International University.
-  - **What the permission covered:** Authorization explicitly covered collecting graded student examination scripts for academic NLP and Automated Essay Scoring research, digitizing the essay text, and **publicly releasing the fully de-identified text corpus and derived statistical features** for non-commercial scholarly use.
-  - **Institutional Privacy:** To protect the four participating schools and their student cohorts from external reputational benchmarking, schools are represented in the public release via anonymized identifiers (`school_id`), while signed institutional authorization records are retained securely on file by the research team and faculty supervisor.
+  Data collection was conducted after presenting official, university-authenticated data acquisition request letters from the Department of Computer Science & Engineering, Cox's Bazar International University, to the participating schools. Based on these letters, **verbal institutional permission** (without signed written consent forms or individual parental consent) was obtained from each school's Headmaster/Head Teacher, English subject teacher, and school representatives.
+  - **Scope of agreement:** Permission covered photographing the physical examination scripts, returning all original physical papers to the schools, retaining the digitized images privately, and **publicly releasing the fully anonymized text corpus and derived features** without disclosing any sensitive or identifying information.
+  - **Institutional Privacy:** To protect the four participating schools and their student cohorts from external reputational benchmarking, schools are represented in the public release solely via anonymized identifiers (`school_id`).
 
-- **Non-Release of Raw Handwriting Images:**  
-  **Original handwritten script images are strictly withheld and will never be released publicly.** Because handwriting style constitutes a biometric identifier and scripts were authored by minors, only plain-text transcriptions are distributed.
+- **Retention & Non-Release of Raw Handwriting Images:**  
+  **Original handwritten script images are strictly withheld and are not released publicly**, as handwriting can act as a biometric identifier for minor students. Because deletion was not required under the institutional agreement, the raw images are retained privately by the research team strictly for internal verification purposes if future checks are needed.
 
 - **Anonymization & Full-Text PII Audit Protocol:**  
   1. **Cover-Sheet Exclusion:** Student names, examination roll numbers, section identifiers, teacher signatures, and school header blocks recorded on examination cover sheets were excluded prior to digitization.
@@ -109,7 +109,7 @@ To verify digitization fidelity, two independent token-level audits were conduct
    - **Supplementary Error Distribution:** Mean essay-level WER between initial OCR and final HITL text was **0.0278**, with a worst-case essay-level WER of **0.7734** on severely degraded handwriting where HITL proofreading recovered skipped or misread passages.
 
 2. **Blind Double-Transcription Reliability (`data/audit_30_sample_selection.xlsx`):**  
-   - **Scope:** $N = 30$ essays selected via length-stratified random sampling across short, medium, and long tertiles (9,749 reference tokens). A second researcher who did not perform the original transcription independently typed all 30 scripts directly from the source images.
+   - **Scope & Annotator:** **$N = 30$ essays** selected via length-stratified random sampling across short, medium, and long tertiles (9,749 reference tokens). Co-author **Helal Uddin** independently manually transcribed all 30 scripts directly from the original script images, blinded from the automated pipeline outputs.
    - **Token-Level Agreement:** 219 / 9,749 tokens disagreed (**2.25% disagreement**; **97.75% consensus**).
    - **Average (Mean) Essay-Level WER:** **0.0302**
    - **Worst-Case (Maximum) Essay-Level WER:** **0.3313**
@@ -137,11 +137,11 @@ To verify digitization fidelity, two independent token-level audits were conduct
 ## 7. Distribution, Licensing & Maintenance
 
 - **Distribution & Persistent Identifier:**  
-  Archived permanently on Zenodo under DOI [`10.5281/zenodo.23924760`](https://doi.org/10.5281/zenodo.23924760) and hosted via the `HT-Research-Lab` GitHub organization.
+  Archived permanently on Zenodo under Concept DOI (all versions) [`10.5281/zenodo.23924760`](https://doi.org/10.5281/zenodo.23924760) — latest release **v1.2.0**: [`10.5281/zenodo.25588179`](https://doi.org/10.5281/zenodo.25588179) — and hosted via the `HT-Research-Lab` GitHub organization.
 
 - **Licensing:**  
   - **Dataset & Model Artifacts (`data/`, `artifacts/`):** Licensed under **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)** (`LICENSE`).
   - **Code & Notebooks (`notebooks/`, `scripts/`):** Licensed under the **MIT License** (`LICENSE-CODE`).
 
 - **Maintainers & Contact:**  
-  Maintained by **Tareq Rahaman**, **Helal Uddin**, and **MD. Ishtiaq Iqbal** (`HT-Research-Lab`). Issues, errata reports, or academic inquiries may be submitted via the GitHub repository issue tracker.
+  Maintained by **Tareq Rahaman** and **Helal Uddin** (`HT-Research-Lab`), with **MD. Ishtiaq Iqbal** serving as faculty supervisor. Issues, errata reports, or academic inquiries may be submitted via the GitHub repository issue tracker or by emailing **tareq.rahaman.cs@gmail.com**.
